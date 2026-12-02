@@ -1,4 +1,5 @@
 import * as vscode from "vscode";
+import type { ApiKeySource } from "./downloadErrors";
 
 enum Environment {
   Prod = "prod",
@@ -41,15 +42,38 @@ function getCurrentWebAppUrl(): string {
   return apiUrlToWebAppUrl.get(apiUrl) || "app.flutterflow.io";
 }
 
-function getApiKey(): string {
-  const configApiKey = vscode.workspace.getConfiguration("flutterflow").get<string>("userApiToken");
-  const envApiKey = process.env.FLUTTERFLOW_API_TOKEN;
-
-  if (configApiKey && configApiKey.trim() !== "") {
-    return configApiKey;
+/**
+ * Trims whitespace and strips one pair of matching surrounding quotes
+ * (single or double), which are easy to paste in by accident.
+ */
+function normalizeApiKey(raw: string | undefined | null): string {
+  let key = (raw ?? "").trim();
+  if (key.length >= 2 && (key[0] === '"' || key[0] === "'") && key[key.length - 1] === key[0]) {
+    key = key.slice(1, -1).trim();
   }
+  return key;
+}
 
-  return envApiKey || "";
-};
+/**
+ * Resolves the API key: the `flutterflow.userApiToken` setting first, then the
+ * FLUTTERFLOW_API_TOKEN environment variable. Also reports where it came from.
+ */
+function getApiKeyWithSource(): { key: string; source: ApiKeySource } {
+  const configKey = normalizeApiKey(
+    vscode.workspace.getConfiguration("flutterflow").get<string>("userApiToken")
+  );
+  if (configKey !== "") {
+    return { key: configKey, source: "setting" };
+  }
+  const envKey = normalizeApiKey(process.env.FLUTTERFLOW_API_TOKEN);
+  if (envKey !== "") {
+    return { key: envKey, source: "env" };
+  }
+  return { key: "", source: "none" };
+}
 
-export { getCurrentApiUrl, getCurrentWebAppUrl, getApiKey };
+function getApiKey(): string {
+  return getApiKeyWithSource().key;
+}
+
+export { getCurrentApiUrl, getCurrentWebAppUrl, getApiKey, getApiKeyWithSource, normalizeApiKey };

@@ -1,6 +1,8 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import AdmZip from 'adm-zip';
+import { ExportCodeError } from './downloadErrors';
+import { USER_AGENT } from './userAgent';
 
 
 type AssetDescription = {
@@ -64,7 +66,7 @@ export async function exportCode(
         exportAsDebug
     );
     if (!result.success) {
-        throw new Error(`status: ${result.code} Message: ${result.reason}`);
+        throw new ExportCodeError(result.code ?? 0, result.reason);
     }
 
     // Download actual code
@@ -132,6 +134,7 @@ async function callExport(
         headers: {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${token}`,
+            'User-Agent': USER_AGENT,
         },
         body: body,
     });

@@ -3,7 +3,8 @@ import { insertCustomFunctionBoilerplate } from "../fileUtils/addBoilerplate";
 import { buildCustomCodeManifest } from "../fileUtils/customCodeManifest";
 import { ffMetadataFromFile, ffMetadataToFile, setInitialFile } from "../ffState/FlutterFlowMetadata";
 import { deserializeUpdateManager, UpdateManager } from "../ffState/UpdateManager";
-import { getCurrentApiUrl } from "../api/environment";
+import { getApiKeyWithSource, getCurrentApiUrl } from "../api/environment";
+import { describeDownloadError } from "../api/downloadErrors";
 import * as path from "path";
 import * as vscode from "vscode";
 import * as fs from "fs";
@@ -122,9 +123,7 @@ export async function downloadCodeWithPrompt(context: vscode.ExtensionContext, a
         return;
     }
 
-    const token =
-        process.env.FLUTTERFLOW_API_TOKEN ||
-        vscode.workspace.getConfiguration("flutterflow").get("userApiToken");
+    const { key: token, source: tokenSource } = getApiKeyWithSource();
 
     let branchName: string | undefined;
     if (args.branchName !== undefined) {
@@ -242,7 +241,7 @@ export async function downloadCodeWithPrompt(context: vscode.ExtensionContext, a
             }
             vscode.window.showInformationMessage("Code download successful");
         } catch (error) {
-            vscode.window.showErrorMessage(`Error downloading project: ${(error as Error).message}`);
+            vscode.window.showErrorMessage(`Error downloading project: ${describeDownloadError(error, tokenSource)}`);
         }
     });
     return { projectId, projectPath };

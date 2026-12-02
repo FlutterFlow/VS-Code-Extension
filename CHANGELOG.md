@@ -1,5 +1,12 @@
 # Change Log
 
+## Unreleased
+
+- Fix "Download code" using an old `FLUTTERFLOW_API_TOKEN` environment variable instead of the API key saved in settings. The setting now wins everywhere, and the environment variable is only a fallback.
+- API keys are trimmed and surrounding quotes are removed before use.
+- A 401/403 on download now says whether the key came from the setting or the environment variable.
+- Requests to the FlutterFlow API now send `User-Agent: flutterflow-vscode/<version>`.
+
 ## 1.4.0
 
 - Sync standalone Custom Code Files: edits to files in `lib/custom_code/` now push to FlutterFlow (previously only custom functions, actions, and widgets synced).
