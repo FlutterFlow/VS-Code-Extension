@@ -1,5 +1,6 @@
 import { CodeType } from "../fileUtils/FileInfo";
 import { exportCode } from "./exportCode";
+import { USER_AGENT } from "./userAgent";
 
 /**
  * Represents a warning or error in the FlutterFlow problems panel.
@@ -137,6 +138,7 @@ export class FlutterFlowApiClient {
                 headers: {
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${this.apiKey}`,
+                    'User-Agent': USER_AGENT,
                 },
                 body: JSON.stringify(pushCodeRequest),
             });
@@ -159,6 +161,7 @@ export class FlutterFlowApiClient {
             headers: {
                 'Content-Type': 'application/json',
                 'Authorization': `Bearer ${this.apiKey}`,
+                'User-Agent': USER_AGENT,
             },
             body: JSON.stringify({})
         };
