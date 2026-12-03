@@ -1,6 +1,6 @@
 # Change Log
 
-## Unreleased
+## 1.4.1
 
 - Fix "Download code" using an old `FLUTTERFLOW_API_TOKEN` environment variable instead of the API key saved in settings. The setting now wins everywhere, and the environment variable is only a fallback.
 - API keys are trimmed and surrounding quotes are removed before use.
